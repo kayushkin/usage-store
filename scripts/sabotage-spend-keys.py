@@ -395,8 +395,11 @@ CASES = [
     ),
     Case(
         "a date that cannot be parsed is silently accepted",
-        [('			writeErr(w, http.StatusBadRequest, fmt.Errorf("occurred_at_str: %w", err))\n			return',
-          "			err = nil")],
+        # The needle is the parse and its check, not the 400 inside it: the 400 now
+        # wraps the error in boundedtext.Error, the one use of that import here, so
+        # cutting it out would score a compile error instead of this case.
+        [('		t, err := time.Parse("2006-01-02", req.OccurredAtStr)\n		if err != nil {',
+          '		t, err := time.Parse("2006-01-02", req.OccurredAtStr)\n		if false && err != nil {')],
     ),
     Case(
         "the parsed date is read in the machine's own timezone",
